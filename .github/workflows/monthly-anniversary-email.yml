@@ -1,0 +1,116 @@
+name: 💞 Monthly Anniversary Email
+
+on:
+  schedule:
+    # Runs at 05:30 UTC on the 8th of every month = 11:00 AM IST
+    - cron: '30 5 8 * *'
+  workflow_dispatch:   # ← lets you trigger it manually from GitHub UI to test
+
+jobs:
+  send-anniversary-email:
+    runs-on: ubuntu-latest
+
+    steps:
+      # ── Step 1: Calculate months since the wedding ──────────────────────────
+      - name: Calculate months since wedding
+        id: calc
+        run: |
+          WEDDING_YEAR=2025
+          WEDDING_MONTH=2
+          WEDDING_DAY=8
+
+          TODAY_YEAR=$(date -u +%Y)
+          TODAY_MONTH=$(date -u +%-m)
+          TODAY_DAY=$(date -u +%-d)
+
+          MONTHS=$(( (TODAY_YEAR - WEDDING_YEAR) * 12 + (TODAY_MONTH - WEDDING_MONTH) ))
+
+          if [ "$TODAY_DAY" -lt "$WEDDING_DAY" ]; then
+            MONTHS=$((MONTHS - 1))
+          fi
+
+          echo "months=$MONTHS" >> "$GITHUB_OUTPUT"
+          echo "✅ Months since wedding: $MONTHS"
+
+      # ── Step 2: Send the anniversary email ──────────────────────────────────
+      - name: Send anniversary email
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.GMAIL_USERNAME }}
+          password: ${{ secrets.GMAIL_APP_PASSWORD }}
+          to: ${{ secrets.NOTIFY_EMAIL }}
+          from: "Wedding Memories 💍 <${{ secrets.GMAIL_USERNAME }}>"
+          subject: "💞 ${{ steps.calc.outputs.months }} Months of Bliss – Naga Vinay & Gowri Priyanka!"
+          html_body: |
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+              <meta charset="UTF-8" />
+              <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            </head>
+            <body style="margin:0;padding:0;background:#fdf7ed;font-family:Georgia,serif;">
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td align="center" style="padding:40px 20px;">
+                    <table width="560" cellpadding="0" cellspacing="0"
+                           style="background:#fff9f2;border:1px solid #e8d5b0;border-radius:20px;
+                                  box-shadow:0 8px 30px rgba(181,25,30,0.12);overflow:hidden;">
+
+                      <!-- Header band -->
+                      <tr>
+                        <td align="center"
+                            style="background:linear-gradient(135deg,#b5191e,#e8941a);
+                                   padding:28px 40px;color:#fff;">
+                          <p style="margin:0;font-size:2rem;">🌼 🌸 🌼</p>
+                          <h1 style="margin:10px 0 4px;font-size:2.2rem;font-weight:400;letter-spacing:0.02em;">
+                            ${{ steps.calc.outputs.months }} Months of Bliss!
+                          </h1>
+                          <p style="margin:0;font-size:1rem;opacity:0.9;">💞 Monthly Anniversary Alert</p>
+                        </td>
+                      </tr>
+
+                      <!-- Body -->
+                      <tr>
+                        <td align="center" style="padding:36px 40px;">
+                          <p style="font-size:1.3rem;color:#b5191e;margin:0 0 8px;">
+                            ఓం శుభవివాహ ఆహ్వానం
+                          </p>
+                          <p style="font-size:1.1rem;color:#6b3a28;line-height:1.8;margin:0 0 20px;">
+                            <strong>Naga Vinay &amp; Gowri Priyanka</strong> are celebrating<br/>
+                            <span style="font-size:1.8rem;color:#e8941a;font-weight:bold;">
+                              ${{ steps.calc.outputs.months }}
+                            </span>
+                            beautiful months of marriage today! 🎉
+                          </p>
+                          <p style="font-size:0.95rem;color:#9a6a55;font-style:italic;margin:0 0 28px;">
+                            Married since 8th February 2025 · Kshatriya Kalyanamandapam, Palakollu
+                          </p>
+                          <a href="https://saitejamuliki.github.io/Gowri_Vinay/"
+                             style="display:inline-block;padding:13px 32px;
+                                    background:linear-gradient(135deg,#b5191e,#e8941a);
+                                    color:#fff;border-radius:50px;text-decoration:none;
+                                    font-size:1rem;letter-spacing:0.04em;">
+                            View Wedding Invitation 💍
+                          </a>
+                        </td>
+                      </tr>
+
+                      <!-- Footer -->
+                      <tr>
+                        <td align="center"
+                            style="padding:18px 40px;background:#fdf0d8;
+                                   border-top:1px solid #e8d5b0;font-size:0.82rem;
+                                   color:#9a6a55;font-style:italic;">
+                          🌼 Sent automatically via GitHub Actions every 8th of the month 🌼
+                        </td>
+                      </tr>
+
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </body>
+            </html>
